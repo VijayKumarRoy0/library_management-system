@@ -118,10 +118,13 @@ function Issues({ user, onLogout }) {
                 Issue Book
               </Button>
             </DialogTrigger>
-            <DialogContent data-testid="issue-dialog">
+            <DialogContent data-testid="issue-dialog" aria-describedby="issue-form-description">
               <DialogHeader>
                 <DialogTitle>Issue New Book</DialogTitle>
               </DialogHeader>
+              <p id="issue-form-description" className="sr-only">
+                Issue a book to a library member by selecting the book and member from the dropdowns
+              </p>
               <form onSubmit={handleIssueBook} className="space-y-4" data-testid="issue-form">
                 <div className="space-y-2">
                   <Label>Select Book</Label>
