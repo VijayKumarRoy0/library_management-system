@@ -1,50 +1,100 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
+import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import Books from "./components/Books";
+import Issues from "./components/Issues";
+import Members from "./components/Members";
+import Profile from "./components/Profile";
+import MemberDashboard from "./components/MemberDashboard";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+export { API };
+
+function App() {
+  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (token) {
+      fetchUser();
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
+
+  const fetchUser = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setUser(response.data);
+    } catch (error) {
+      console.error("Failed to fetch user", error);
+      logout();
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const login = (newToken, userData) => {
+    localStorage.setItem("token", newToken);
+    setToken(newToken);
+    setUser(userData);
+    toast.success("Welcome to SmartLib!");
+  };
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  const logout = () => {
+    localStorage.removeItem("token");
+    setToken(null);
+    setUser(null);
+    toast.info("Logged out successfully");
+  };
 
-function App() {
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-teal-50 to-emerald-50">
+        <div className="text-2xl font-light text-teal-800">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="App">
+      <Toaster position="top-right" richColors />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          {!token ? (
+            <>
+              <Route path="/login" element={<Login onLogin={login} />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </>
+          ) : (
+            <>
+              {user?.role === "admin" ? (
+                <>
+                  <Route path="/" element={<Dashboard user={user} onLogout={logout} />} />
+                  <Route path="/books" element={<Books user={user} onLogout={logout} />} />
+                  <Route path="/issues" element={<Issues user={user} onLogout={logout} />} />
+                  <Route path="/members" element={<Members user={user} onLogout={logout} />} />
+                  <Route path="/profile" element={<Profile user={user} onLogout={logout} />} />
+                </>
+              ) : (
+                <>
+                  <Route path="/" element={<MemberDashboard user={user} onLogout={logout} />} />
+                  <Route path="/profile" element={<Profile user={user} onLogout={logout} />} />
+                </>
+              )}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </>
+          )}
         </Routes>
       </BrowserRouter>
     </div>
