@@ -146,10 +146,13 @@ function Books({ user, onLogout }) {
                 Add Book
               </Button>
             </DialogTrigger>
-            <DialogContent data-testid="book-dialog">
+            <DialogContent data-testid="book-dialog" aria-describedby="book-form-description">
               <DialogHeader>
                 <DialogTitle>{editingBook ? "Edit Book" : "Add New Book"}</DialogTitle>
               </DialogHeader>
+              <p id="book-form-description" className="sr-only">
+                {editingBook ? "Edit book details including title, author, ISBN, genre, and copies" : "Add a new book to the library with title, author, ISBN, genre, and number of copies"}
+              </p>
               <form onSubmit={handleSubmit} className="space-y-4" data-testid="book-form">
                 <div className="space-y-2">
                   <Label htmlFor="title">Title</Label>
