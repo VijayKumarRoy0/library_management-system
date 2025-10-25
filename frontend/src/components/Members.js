@@ -133,10 +133,13 @@ function Members({ user, onLogout }) {
         </Card>
 
         <Dialog open={paymentDialog} onOpenChange={setPaymentDialog}>
-          <DialogContent data-testid="payment-dialog">
+          <DialogContent data-testid="payment-dialog" aria-describedby="payment-form-description">
             <DialogHeader>
               <DialogTitle>Process Fine Payment</DialogTitle>
             </DialogHeader>
+            <p id="payment-form-description" className="sr-only">
+              Process a member's fine payment by entering the payment amount
+            </p>
             <form onSubmit={handlePayment} className="space-y-4" data-testid="payment-form">
               <div className="space-y-2">
                 <Label>Member</Label>
